@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>For You</title>
+    <style>
+        *{margin:0;padding:0;font-family:Arial;box-sizing:border-box;}
+        body{height:100vh;overflow:hidden;}
+        .page{display:none;position:absolute;width:100%;height:100%;}
+        .page.active{display:flex;}
+
+        /* Page 1 — Question */
+        #page1{
+            flex-direction:column;
+            justify-content:center;
+            align-items:center;
+            background:#1a1a1a;
+        }
+        #page1 h2{
+            color:white;
+            font-size:36px;
+            margin-bottom:50px;
+        }
+        button{
+            padding:15px 40px;
+            font-size:22px;
+            margin:0 20px;
+            border:none;
+            border-radius:10px;
+            cursor:pointer;
+            transition:all 0.3s ease;
+        }
+        #yesBtn{background:#ff2266;color:white;}
+        #noBtn{background:#444;color:white;}
+
+        /* Page 2 — Heart with glowing roses background */
+        #page2{
+            justify-content:center;
+            align-items:center;
+            background:linear-gradient(135deg, #2e0854 0%, #4b0082 50%, #6a0dad 100%);
+            flex-direction:column;
+        }
+        .rose-container{
+            position:absolute;
+            width:100%;
+            height:100%;
+            overflow:hidden;
+            z-index:1;
+        }
+        .rose{
+            position:absolute;
+            font-size:40px;
+            color:#9932cc;
+            opacity:0.6;
+            animation:glowRose 3s ease-in-out infinite alternate;
+        }
+        @keyframes glowRose{
+            from{text-shadow:0 0 5px #da70d6, 0 0 10px #da70d6; opacity:0.5;}
+            to{text-shadow:0 0 15px #da70d6, 0 0 30px #da70d6; opacity:0.9;}
+        }
+        .heart-wrapper{
+            position:relative;
+            z-index:10;
+            cursor:pointer;
+        }
+        .heart{
+            width:300px;
+            height:300px;
+            background:#ff0044;
+            transform:rotate(-45deg);
+            animation:beat 0.7s infinite;
+            position:relative;
+        }
+        .heart:before, .heart:after{
+            content:"";
+            position:absolute;
+            width:300px;
+            height:300px;
+            background:#ff0044;
+            border-radius:50%;
+        }
+        .heart:before{top:-150px;left:0;}
+        .heart:after{top:0;left:150px;}
+        @keyframes beat{
+            0%,100%{transform:rotate(-45deg) scale(1);}
+            50%{transform:rotate(-45deg) scale(1.08);}
+        }
+
+        /* Page 3 — White background, full screen neon beating text, centered photo */
+        #page3{
+            background:#ffffff;
+            position:relative;
+            overflow:hidden;
+        }
+        .background-text{
+            position:absolute;
+            width:100%;
+            height:100%;
+            overflow:hidden;
+            z-index:1;
+            font-size:18px;
+            line-height:2;
+            text-align:center;
+            padding:30px;
+        }
+        .bg-sorry{
+            color:#000000;
+            text-shadow:0 0 5px #000000, 0 0 10px #000000;
+            animation:textBeatBlack 1.2s ease-in-out infinite;
+            font-weight:bold;
+        }
+        .bg-love{
+            color:#ff0000;
+            text-shadow:0 0 5px #ff0000, 0 0 10px #ff0000, 0 0 15px #ff0000;
+            animation:textBeatRed 1.2s ease-in-out infinite;
+            font-weight:bold;
+        }
+        @keyframes textBeatBlack{
+            0%,100%{
+                opacity:0.7;
+                text-shadow:0 0 3px #000, 0 0 6px #000;
+            }
+            50%{
+                opacity:1;
+                text-shadow:0 0 8px #000, 0 0 15px #000, 0 0 25px #000;
+            }
+        }
+        @keyframes textBeatRed{
+            0%,100%{
+                opacity:0.7;
+                text-shadow:0 0 3px #ff0000, 0 0 6px #ff0000;
+            }
+            50%{
+                opacity:1;
+                text-shadow:0 0 8px #ff0000, 0 0 15px #ff0000, 0 0 25px #ff0000;
+            }
+        }
+        .photo-container{
+            position:absolute;
+            top:50%;
+            left:50%;
+            transform:translate(-50%, -50%);
+            z-index:10;
+            display:flex;
+            justify-content:center;
+            align-items:center;
+        }
+        .photo-container img{
+            max-width:380px;
+            max-height:80vh;
+            object-fit:contain;
+            border-radius:16px;
+            box-shadow:0 0 30px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<!-- Page 1: Question -->
+<div class="page active" id="page1">
+    <h2>Continue with him and meet him?</h2>
+    <div>
+        <button id="yesBtn">YES</button>
+        <button id="noBtn">NO</button>
+    </div>
+</div>
+
+<!-- Page 2: Heart + glowing roses -->
+<div class="page" id="page2">
+    <div class="rose-container" id="roses"></div>
+    <div class="heart-wrapper" onclick="showFinal()">
+        <div class="heart"></div>
+    </div>
+</div>
+
+<!-- Page 3: White background, full screen text, centered photo -->
+<div class="page" id="page3">
+    <div class="background-text" id="bgText"></div>
+    <div class="photo-container">
+        <img src="faria.jpg" alt="Photo">
+    </div>
+</div>
+
+<script>
+// ===== Page 1: Yes/No buttons =====
+let noClick = 0;
+const yes = document.getElementById("yesBtn");
+const no = document.getElementById("noBtn");
+
+no.onclick = function(){
+    noClick++;
+    let newSize = 22 + (noClick * 15);
+    yes.style.fontSize = newSize + "px";
+    yes.style.padding = (15 + noClick*7) + "px " + (40 + noClick*14) + "px";
+
+    if(noClick >= 5){
+        no.style.display = "none";
+    }
+};
+
+yes.onclick = function(){
+    document.getElementById("page1").classList.remove("active");
+    document.getElementById("page2").classList.add("active");
+    createRoses();
+};
+
+// ===== Page 2: Generate glowing roses =====
+function createRoses(){
+    const container = document.getElementById("roses");
+    const roseEmoji = "🌹";
+    for(let i=0; i<80; i++){
+        const rose = document.createElement("span");
+        rose.className = "rose";
+        rose.textContent = roseEmoji;
+        rose.style.left = Math.random()*100 + "%";
+        rose.style.top = Math.random()*100 + "%";
+        rose.style.animationDelay = Math.random()*3 + "s";
+        rose.style.fontSize = (20 + Math.random()*30) + "px";
+        container.appendChild(rose);
+    }
+}
+
+// ===== Page 3: Show final page =====
+function showFinal(){
+    document.getElementById("page2").classList.remove("active");
+    document.getElementById("page3").classList.add("active");
+    createBackgroundText();
+}
+
+function createBackgroundText(){
+    const container = document.getElementById("bgText");
+    let html = "";
+   
+    // Fill the WHOLE SCREEN with alternating black and red neon beating text
+    const sorryLine = '<span class="bg-sorry">SORRY JAN &nbsp;&nbsp; SORRY JAN &nbsp;&nbsp; SORRY JAN &nbsp;&nbsp; SORRY JAN &nbsp;&nbsp; SORRY JAN</span>';
+    const loveLine = '<span class="bg-love">iloveusoomuch &nbsp;&nbsp; iloveusoomuch &nbsp;&nbsp; iloveusooomuch &nbsp;&nbsp; iloveusooomuch </span>';
+   
+    for(let i=0; i<200; i++){
+        html += sorryLine + "<br>";
+        html += loveLine + "<br>";
+    }
+    container.innerHTML = html;
+}
+</script>
+</body>
+</html>
