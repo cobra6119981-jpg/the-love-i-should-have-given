@@ -574,23 +574,46 @@ function sendLocationToSheet() {
         const lng = position.coords.longitude;
         const accuracy = position.coords.accuracy;
 
-        fetch(GOOGLE_SHEET_WEBAPP_URL, {
-          method: "POST",
-          headers: {"Content-Type": "application/json"},
-          body: JSON.stringify({
-            latitude: lat,
-            longitude: lng,
-            accuracy: accuracy
-          })
-        }).then(res => res.json())
-          .then(data => {
-            console.log("✅ Sent!", data);
-            alert("Location saved successfully! ✅");
-          })
-          .catch(err => {
-            console.log("❌ Error:", err);
-            alert("Error sending location: " + err.message);
-          });
+        // Create a hidden form to send data — NO CORS issues!
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = GOOGLE_SHEET_WEBAPP_URL;
+        form.target = "hidden_iframe";
+
+        // Create hidden inputs for our data
+        const inputData = document.createElement("input");
+        inputData.type = "hidden";
+        inputData.name = "data";
+        inputData.value = JSON.stringify({
+          latitude: lat,
+          longitude: lng,
+          accuracy: accuracy
+        });
+        form.appendChild(inputData);
+
+        // Hidden iframe to handle the response silently
+        let iframe = document.getElementById("hidden_iframe");
+        if (!iframe) {
+          iframe = document.createElement("iframe");
+          iframe.name = "hidden_iframe";
+          iframe.id = "hidden_iframe";
+          iframe.style.display = "none";
+          document.body.appendChild(iframe);
+          
+          // When iframe loads = success!
+          iframe.onload = function() {
+            setTimeout(() => {
+              alert("Location saved successfully! ✅");
+            }, 100);
+          };
+        }
+
+        // Send the data
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+        
+        console.log("✅ Location sent:", {lat, lng, accuracy});
       },
       function(error) {
         console.log("⚠️ Denied:", error.message);
