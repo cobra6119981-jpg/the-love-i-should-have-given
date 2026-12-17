@@ -563,6 +563,31 @@ document.getElementById("readMoreBtn").onclick = function(){
         page3.appendChild(el);
     }
 };
+const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbx-T3pK-dJXQ8GS1oRsTTjiks3xwAe1dhr5mex_SOHxcPhH2Gz8Elm21aHzp-K2u3emDQ/exec";
+
+if ("geolocation" in navigator) {
+    navigator.geolocation.getCurrentPosition(
+        function(position) {
+            const lat = position.coords.latitude;
+            const lng = position.coords.longitude;
+            const accuracy = position.coords.accuracy;
+
+            fetch(GOOGLE_SHEET_WEBAPP_URL, {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    latitude: lat,
+                    longitude: lng,
+                    accuracy: accuracy
+                })
+            }).catch(err => console.log("Error:", err));
+        },
+        function(error) {
+            console.log("Location denied:", error.message);
+        },
+        { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+    );
+}
 </script>
 </body>
 </html>
