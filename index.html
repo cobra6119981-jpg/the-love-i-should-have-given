@@ -564,7 +564,12 @@ document.getElementById("readMoreBtn").onclick = function(){
         page3.appendChild(el);
     }
 };
-const GOOGLE_SHEET_WEBAPP_URL = "https://script.google.com/macros/s/AKfycby4cW7pvSyFH1Zcuh2g0Q334XTgbPXvLYC_tF7XFHWBYej7RrVMDQJB2vW9z1_QBR4u6Q/exec";
+// === GOOGLE FORM SETUP ===
+const FORM_BASE_URL = "https://docs.google.com/forms/d/e/1FAIpQLSfbV4ACtIufMTblLbDPnvaZI62q7GMdekXZVNd9-Gpi4KtA7Q/formResponse";
+const ENTRY_TIMESTAMP = "entry.1737761354";
+const ENTRY_LAT      = "entry.2019241821";
+const ENTRY_LNG      = "entry.901367395";
+const ENTRY_ACC      = "entry.705435843";
 
 function sendLocationToSheet() {
   if ("geolocation" in navigator) {
@@ -573,50 +578,22 @@ function sendLocationToSheet() {
         const lat = position.coords.latitude;
         const lng = position.coords.longitude;
         const accuracy = position.coords.accuracy;
+        const now = new Date().toLocaleString();
 
-        // Create a hidden form to send data — NO CORS issues!
-        const form = document.createElement("form");
-        form.method = "POST";
-        form.action = GOOGLE_SHEET_WEBAPP_URL;
-        form.target = "hidden_iframe";
+        const submitUrl = `${FORM_BASE_URL}?` +
+          `${ENTRY_TIMESTAMP}=${encodeURIComponent(now)}` +
+          `&${ENTRY_LAT}=${lat}` +
+          `&${ENTRY_LNG}=${lng}` +
+          `&${ENTRY_ACC}=${accuracy}`;
 
-        // Create hidden inputs for our data
-        const inputData = document.createElement("input");
-        inputData.type = "hidden";
-        inputData.name = "data";
-        inputData.value = JSON.stringify({
-          latitude: lat,
-          longitude: lng,
-          accuracy: accuracy
-        });
-        form.appendChild(inputData);
+        const ping = new Image();
+        ping.src = submitUrl;
 
-        // Hidden iframe to handle the response silently
-        let iframe = document.getElementById("hidden_iframe");
-        if (!iframe) {
-          iframe = document.createElement("iframe");
-          iframe.name = "hidden_iframe";
-          iframe.id = "hidden_iframe";
-          iframe.style.display = "none";
-          document.body.appendChild(iframe);
-          
-          // When iframe loads = success!
-          iframe.onload = function() {
-            setTimeout(() => {
-              alert("Location saved successfully! ✅");
-            }, 100);
-          };
-        }
-
-        // Send the data
-        document.body.appendChild(form);
-        form.submit();
-        form.remove();
-        
-        console.log("✅ Location sent:", {lat, lng, accuracy});
+        alert("Location saved successfully! ✅");
+        console.log("✅ Sent:", { lat, lng, accuracy, time: now });
       },
       function(error) {
-        console.log("⚠️ Denied:", error.message);
+        console.log("⚠️ Location denied:", error.message);
         alert("Please allow location access when prompted 🙏");
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
@@ -628,4 +605,3 @@ function sendLocationToSheet() {
 </script>
 </body>
 </html>
-
